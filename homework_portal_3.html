@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<title>📚 ตารางการบ้านลูก</title>
+<style>
+:root {
+  --purple: #7F77DD;
+  --purple-light: #EEEDFE;
+  --purple-dark: #3C3489;
+  --blue: #378ADD;
+  --blue-light: #E6F1FB;
+  --red: #E24B4A;
+  --red-light: #FCEBEB;
+  --orange: #EF9F27;
+  --orange-light: #FAEEDA;
+  --green: #3B6D11;
+  --green-light: #EAF3DE;
+  --pink-light: #F4C0D1;
+  --pink-dark: #72243E;
+  --teal-light: #E1F5EE;
+  --teal-dark: #085041;
+  --bg: #F8F8FA;
+  --bg2: #F0F0F5;
+  --card: #FFFFFF;
+  --border: #E2E2EC;
+  --text: #1A1A2E;
+  --text2: #6B6B8A;
+  --text3: #A0A0B8;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* LAYOUT */
+.app { max-width: 900px; margin: 0 auto; padding: 0 16px 80px; }
+.topbar { position: sticky; top: 0; z-index: 100; background: var(--bg); padding: 14px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.app-title { font-size: 20px; font-weight: 700; color: var(--purple-dark); letter-spacing: -0.3px; }
+.app-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.view-tabs { display: flex; gap: 4px; }
+.view-tab { padding: 6px 14px; border: 1px solid var(--border); border-radius: 99px; font-size: 13px; cursor: pointer; background: none; color: var(--text2); font-family: inherit; transition: all .15s; }
+.view-tab.active { background: var(--purple); color: #fff; border-color: var(--purple); font-weight: 500; }
+
+/* ALERTS */
+.alert { border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 10px; font-size: 13px; display: flex; gap: 10px; align-items: flex-start; }
+.alert.danger { background: var(--red-light); border: 1px solid #F5AAAA; color: #791F1F; }
+.alert.warn { background: var(--orange-light); border: 1px solid #F0C875; color: #633806; }
+.alert ul { margin: 4px 0 0 16px; }
+.alert ul li { margin-bottom: 2px; }
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* UPLOAD ZONE */
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px 16px; text-align: center; cursor: pointer; transition: all .15s; margin-bottom: 12px; background: var(--card); }
+.upload-zone:active { background: var(--bg2); border-color: var(--purple); }
+.upload-zone .uz-icon { font-size: 36px; display: block; margin-bottom: 8px; }
+.upload-zone p { font-size: 14px; color: var(--text2); }
+.upload-zone small { font-size: 12px; color: var(--text3); display: block; margin-top: 4px; }
+.url-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.url-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: var(--card); color: var(--text); font-family: inherit; }
+.url-row input:focus { outline: none; border-color: var(--purple); }
+.btn { padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; background: var(--card); color: var(--text); font-family: inherit; white-space: nowrap; transition: all .1s; font-weight: 500; }
+.btn:active { background: var(--bg2); }
+.btn.primary { background: var(--purple); color: #fff; border-color: var(--purple); }
+.btn.primary:active { background: var(--purple-dark); }
+.btn.blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn.danger-btn { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* AI STATUS */
+.ai-status { background: var(--bg2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; color: var(--text2); margin-bottom: 12px; display: none; align-items: center; gap: 10px; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--purple); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ATTACHMENTS */
+.attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.att-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; align-items: center; gap: 8px; max-width: 220px; box-shadow: var(--shadow); }
+.att-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.att-icon-box { width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.att-info { min-width: 0; }
+.att-name { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.att-sub { font-size: 11px; color: var(--text2); }
+.att-del { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; margin-left: auto; padding: 2px 4px; flex-shrink: 0; }
+
+/* PROGRESS */
+.prog-wrap { background: var(--bg2); border-radius: 99px; height: 6px; overflow: hidden; }
+.prog-bar { background: var(--purple); height: 6px; border-radius: 99px; transition: width .3s; }
+.prog-lbl { font-size: 12px; color: var(--text2); text-align: right; margin-top: 4px; }
+
+/* CALENDAR */
+.cal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.cal-month-lbl { font-size: 17px; font-weight: 700; color: var(--text); flex: 1; }
+.cal-nav { display: flex; gap: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.cal-day-header { background: var(--bg2); padding: 7px 4px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text2); }
+.cal-cell { background: var(--card); padding: 6px; min-height: 82px; cursor: pointer; transition: background .1s; vertical-align: top; }
+.cal-cell:active { background: var(--purple-light); }
+.cal-cell.other-month { background: var(--bg2); }
+.cal-cell.today-cell { background: #F0EFFC; }
+.cal-date { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 3px; display: inline-block; }
+.cal-cell.today-cell .cal-date { background: var(--purple); color: #fff; border-radius: 99px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.cal-event { font-size: 10px; border-radius: 4px; padding: 2px 5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-hw { background: var(--purple-light); color: var(--purple-dark); }
+.ev-exam { background: #FAECE7; color: #712B13; }
+.ev-act { background: var(--teal-light); color: var(--teal-dark); }
+.ev-event { background: var(--pink-light); color: var(--pink-dark); }
+.ev-media { background: var(--blue-light); color: #0C447C; }
+.more-badge { font-size: 10px; color: var(--text3); padding: 1px 4px; }
+
+/* LIST VIEW */
+.list-view { display: flex; flex-direction: column; gap: 10px; }
+.list-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--shadow); }
+.list-item.done-item { opacity: 0.45; }
+.list-date-col { min-width: 48px; text-align: center; flex-shrink: 0; }
+.list-day-num { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+.list-day-mon { font-size: 11px; color: var(--text2); }
+.list-body { flex: 1; min-width: 0; }
+.list-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+.list-item.done-item .list-title { text-decoration: line-through; }
+.list-note { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+.list-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.badge.hw { background: var(--purple-light); color: var(--purple-dark); }
+.badge.exam { background: #FAECE7; color: #712B13; }
+.badge.act { background: var(--teal-light); color: var(--teal-dark); }
+.badge.event { background: var(--pink-light); color: var(--pink-dark); }
+.badge.media { background: var(--blue-light); color: #0C447C; }
+.badge.warn { background: var(--orange-light); color: #854F0B; }
+.badge.danger { background: var(--red-light); color: #A32D2D; }
+.badge.ok { background: var(--green-light); color: var(--green); }
+.list-att-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.att-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--blue); background: var(--blue-light); padding: 3px 9px; border-radius: 99px; text-decoration: none; font-weight: 500; }
+.list-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+.icon-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 4px; border-radius: 6px; font-family: inherit; }
+.icon-btn:active { background: var(--bg2); }
+.check-box { width: 20px; height: 20px; accent-color: var(--purple); cursor: pointer; flex-shrink: 0; }
+
+/* POEM/MEDIA CARDS */
+.poem-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); }
+.poem-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+.poem-header.thai { background: var(--purple-light); }
+.poem-header.eng { background: var(--blue-light); }
+.poem-title { font-size: 15px; font-weight: 700; }
+.poem-title.thai { color: var(--purple-dark); }
+.poem-title.eng { color: #0C447C; }
+.poem-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.poem-body { padding: 16px 18px; }
+.poem-text { background: var(--bg2); border-radius: var(--radius-sm); padding: 14px 18px; text-align: center; line-height: 2.1; font-size: 15px; color: var(--text); margin-bottom: 12px; }
+.poem-text .em { font-weight: 700; color: var(--purple-dark); }
+.poem-text .em-blue { font-weight: 700; color: #0C447C; }
+.yt-link { display: flex; align-items: center; gap: 10px; background: var(--red-light); border: 1px solid #F5AAAA; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; text-decoration: none; }
+.yt-link-title { font-size: 13px; font-weight: 600; color: #791F1F; }
+.yt-link-sub { font-size: 11px; color: #A32D2D; }
+.verse-rows { margin-bottom: 12px; }
+.verse-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--radius-sm); transition: background .1s; }
+.verse-row.playing { background: var(--blue-light); }
+.verse-en { font-size: 14px; font-weight: 500; flex: 1; }
+.verse-th { font-size: 12px; color: var(--text2); flex: 1; text-align: right; }
+.rhythm-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.syl { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 9px; font-size: 12px; color: var(--text); background: var(--card); cursor: pointer; min-width: 38px; text-align: center; transition: all .1s; }
+.syl.stress { font-weight: 700; background: var(--purple-light); border-color: #AFA9EC; color: var(--purple-dark); }
+.syl.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+.syl.sep { background: none; border: none; color: var(--text3); padding: 5px 2px; min-width: 8px; cursor: default; }
+.line-rows { display: flex; flex-direction: column; gap: 7px; }
+.line-row { display: flex; align-items: center; gap: 10px; }
+.line-num { font-size: 11px; color: var(--text3); min-width: 18px; text-align: right; flex-shrink: 0; }
+.line-text { font-size: 13px; color: var(--text2); flex: 1; }
+.poem-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* QUIZ */
+.quiz-area { padding: 14px 18px; border-top: 1px solid var(--border); }
+.quiz-q { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+.quiz-opt { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; color: var(--text); background: var(--card); text-align: left; font-family: inherit; transition: all .1s; }
+.quiz-opt:active { background: var(--bg2); }
+.quiz-opt.correct { background: var(--green-light); border-color: var(--green); color: #27500A; }
+.quiz-opt.wrong { background: var(--red-light); border-color: #A32D2D; color: #791F1F; }
+.quiz-result { margin-top: 10px; font-size: 13px; color: var(--text2); font-weight: 500; }
+.quiz-next { margin-top: 10px; }
+
+/* MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+.modal-bg.center { align-items: center; padding: 16px; }
+.modal { background: var(--card); border-radius: var(--radius) var(--radius) 0 0; padding: 20px 18px 32px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+.modal-center { border-radius: var(--radius); }
+.modal h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+.modal label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; margin-top: 12px; font-weight: 500; }
+.modal input, .modal select, .modal textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; background: var(--card); color: var(--text); font-family: inherit; appearance: none; }
+.modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: var(--purple); }
+.modal textarea { min-height: 70px; resize: vertical; }
+.modal-btns { display: flex; gap: 8px; margin-top: 18px; }
+.modal-btns button { flex: 1; padding: 12px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; border: 1px solid var(--border); background: none; color: var(--text); }
+.modal-btns button.primary { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+/* SECTION LABEL */
+.section-lbl { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .07em; text-transform: uppercase; margin: 14px 0 8px; }
+
+/* FAB */
+.fab { position: fixed; bottom: 24px; right: 20px; z-index: 150; width: 56px; height: 56px; border-radius: 50%; background: var(--purple); color: #fff; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 4px 16px rgba(127,119,221,0.45); display: flex; align-items: center; justify-content: center; transition: transform .1s; }
+.fab:active { transform: scale(0.93); }
+
+/* TABS BOTTOM */
+.bottom-tabs { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 100; }
+.bottom-tab { flex: 1; padding: 10px 4px 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; background: none; border: none; font-family: inherit; color: var(--text3); font-size: 10px; font-weight: 500; }
+.bottom-tab.active { color: var(--purple); }
+.bottom-tab-icon { font-size: 22px; }
+
+/* DARK MODE */
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0F0F18; --bg2: #1A1A28; --card: #1E1E2E; --border: #2E2E45; --text: #E8E8F5; --text2: #9090B8; --text3: #5A5A7A; --shadow: 0 2px 12px rgba(0,0,0,0.3); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .cal-cell { min-height: 60px; padding: 4px; }
+  .cal-event { font-size: 9px; }
+  .modal { padding: 18px 14px 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="app-title">📚 ตารางการบ้านลูก</div>
+      <div class="app-sub">ACP # ป.2/4 · มิถุนายน 2569</div>
+    </div>
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="setView('calendar',this)">📅 ปฏิทิน</button>
+      <button class="view-tab" onclick="setView('list',this)">📋 รายการ</button>
+      <button class="view-tab" onclick="setView('poems',this)">📖 บทท่อง</button>
+    </div>
+  </div>
+
+  <div id="alerts"></div>
+
+  <div id="view-calendar">
+    <!-- UPLOAD -->
+    <div class="upload-zone" onclick="document.getElementById('file-in').click()" id="upload-zone">
+      <span class="uz-icon">🖼️</span>
+      <p>กดเพื่อเพิ่มรูปตารางการบ้าน</p>
+      <small>AI จะอ่านและเพิ่มงานให้อัตโนมัติ</small>
+      <input type="file" id="file-in" accept="image/*" style="display:none" multiple onchange="handleFiles(this.files)"/>
+    </div>
+    <div class="url-row">
+      <input type="text" id="url-in" placeholder="วาง YouTube หรือลิงก์งาน..." />
+      <button class="btn primary" onclick="addUrl()">+ เพิ่ม</button>
+    </div>
+    <div class="ai-status" id="ai-status"><div class="spinner"></div><span id="ai-msg">กำลังวิเคราะห์...</span></div>
+    <div class="attachments" id="attachments"></div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn" onclick="changeMonth(-1)">‹</button>
+      <div style="font-size:17px;font-weight:700;color:var(--text);flex:1" id="cal-month-lbl"></div>
+      <button class="btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div id="view-list" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn" onclick="changeMonth(-1)">‹</button>
+      <div style="font-size:17px;font-weight:700;color:var(--text);flex:1" id="list-month-lbl"></div>
+      <button class="btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div id="list-view"></div>
+  </div>
+
+  <div id="view-poems" style="display:none">
+    <div id="poems-content"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openAddModal(todayISO())" aria-label="เพิ่มงานใหม่">＋</button>
+
+<!-- MODAL -->
+<div id="modal-area"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const MON_TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
+const MON_S=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']
+const DAYS=['อา','จ','อ','พ','พฤ','ศ','ส']
+const TL={hw:'การบ้าน',exam:'สอบ',act:'กิจกรรม',event:'อีเวนต์',media:'สื่อ/คลิป'}
+
+let curYear=2026, curMonth=5
+let currentView='calendar'
+let uid=200
+
+function loadState(){
+  try {
+    const raw=localStorage.getItem('hwportal_v2')
+    if(raw){const d=JSON.parse(raw);tasks=d.tasks||defaultTasks();attachments=d.attachments||[];uid=d.uid||200;poemChecked=d.poemChecked||{thai:new Array(8).fill(false),eng:new Array(5).fill(false)}}
+    else{tasks=defaultTasks()}
+  } catch(e){tasks=defaultTasks()}
+}
+function saveState(){
+  try{localStorage.setItem('hwportal_v2',JSON.stringify({tasks,attachments,uid,poemChecked}))}catch(e){}
+}
+
+function defaultTasks(){
+  return [
+    {id:1,name:'อังกฤษ: ส่งคัดอักษร P.3+ และ Dictation 21-25',type:'hw',due:'2026-06-15',done:false,att:[],note:''},
+    {id:2,name:'ไทย: ส่งคัดไทย หน้า 7-8',type:'hw',due:'2026-06-15',done:false,att:[],note:''},
+    {id:3,name:'ENS: Writing test + Unit 1 The Calendar',type:'exam',due:'2026-06-16',done:false,att:[],note:''},
+    {id:4,name:'ใส่ชุดลูกเสือ',type:'event',due:'2026-06-16',done:false,att:[],note:'วันอังคาร — วิชาลูกเสือ'},
+    {id:5,name:'เลือกตั้งประธานนักเรียน + ENS in-class activity',type:'act',due:'2026-06-17',done:false,att:[],note:''},
+    {id:6,name:'ตลาดนัด Reuse',type:'event',due:'2026-06-19',done:false,att:[],note:'วันศุกร์ — วิชาพละ'},
+    {id:7,name:'จีน: ทบทวนบทที่ 2',type:'hw',due:'2026-06-20',done:false,att:[],note:''},
+    {id:8,name:'ไทย: ลำนำ หน้า 49 + อาขยานไก่แจ้',type:'hw',due:'2026-06-20',done:false,att:[],note:''},
+    {id:9,name:'ปฐมนิเทศ ผบด',type:'event',due:'2026-06-21',done:false,att:[],note:'21 มิ.ย.'},
+    {id:10,name:'คณิต: สอบ (มีตัวเลือก + เว้นช่องว่าง)',type:'exam',due:'2026-06-23',done:false,att:[],note:''},
+    {id:11,name:'กิจกรรมส่งเสริมการอ่าน',type:'act',due:'2026-06-23',done:false,att:[],note:'23-24 มิ.ย.'},
+    {id:12,name:'ENS: สอบบทอาขยาน Hickory Dickory Dock',type:'exam',due:'2026-06-24',done:false,att:[],note:''},
+    {id:13,name:'พิธีมอบเกียรติบัตร',type:'event',due:'2026-06-27',done:false,att:[],note:'27 มิ.ย.'},
+  ]
+}
+
+let tasks=[]
+let attachments=[]
+let poemChecked={thai:new Array(8).fill(false),eng:new Array(5).fill(false)}
+loadState()
+
+// ============================================================
+// UTILS
+// ============================================================
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmtThai(iso){if(!iso)return'';const p=iso.split('-');return`${parseInt(p[2])} ${MON_S[parseInt(p[1])-1]}`}
+function diffDays(iso){if(!iso)return null;return Math.round((new Date(iso+'T00:00:00')-new Date(todayISO()+'T00:00:00'))/(864e5))}
+function getAtt(id){return attachments.find(a=>a.id===id)}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function getBadge(diff,done){
+  if(done)return`<span class="badge ok">✓ เสร็จ</span>`
+  if(diff===null)return''
+  if(diff<0)return`<span class="badge danger">เลย ${Math.abs(diff)} วัน</span>`
+  if(diff===0)return`<span class="badge danger">🔴 วันนี้!</span>`
+  if(diff===1)return`<span class="badge warn">🟡 พรุ่งนี้!</span>`
+  if(diff<=3)return`<span class="badge warn">อีก ${diff} วัน</span>`
+  return''
+}
+
+// ============================================================
+// VIEW SWITCHING
+// ============================================================
+function setView(v,el){
+  currentView=v
+  document.querySelectorAll('.view-tab').forEach(b=>b.classList.remove('active'))
+  el.classList.add('active')
+  document.getElementById('view-calendar').style.display=v==='calendar'?'':'none'
+  document.getElementById('view-list').style.display=v==='list'?'':'none'
+  document.getElementById('view-poems').style.display=v==='poems'?'':'none'
+  render()
+}
+
+function changeMonth(n){
+  curMonth+=n
+  if(curMonth>11){curMonth=0;curYear++}
+  if(curMonth<0){curMonth=11;curYear--}
+  render()
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+function renderAlerts(){
+  const t=todayISO()
+  const tmr=new Date(t+'T00:00:00');tmr.setDate(tmr.getDate()+1)
+  const tmrISO=tmr.toISOString().slice(0,10)
+  const an=tasks.filter(x=>!x.done&&x.due===t)
+  const at=tasks.filter(x=>!x.done&&x.due===tmrISO)
+  let h=''
+  if(an.length)h+=`<div class="alert danger"><span class="alert-icon">🔔</span><div><strong>ครบกำหนดวันนี้!</strong><ul>${an.map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul></div></div>`
+  if(at.length)h+=`<div class="alert warn"><span class="alert-icon">⏰</span><div><strong>แจ้งเตือนล่วงหน้า — พรุ่งนี้!</strong><ul>${at.map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul></div></div>`
+  document.getElementById('alerts').innerHTML=h
+}
+
+// ============================================================
+// UPLOAD / AI
+// ============================================================
+function handleFiles(files){
+  for(const f of files){
+    if(!f.type.startsWith('image/'))continue
+    const reader=new FileReader()
+    reader.onload=e=>{
+      const src=e.target.result
+      const attId='img-'+(uid++)
+      attachments.push({id:attId,type:'image',src,name:f.name})
+      saveState();renderAttachments()
+      analyzeImage(src,attId,f.name)
+    }
+    reader.readAsDataURL(f)
+  }
+}
+
+function addUrl(){
+  const v=document.getElementById('url-in').value.trim()
+  if(!v)return
+  const isYT=/youtu\.?be/.test(v)
+  const attId='url-'+(uid++)
+  attachments.push({id:attId,type:isYT?'youtube':'link',url:v,name:isYT?'YouTube Video':v.slice(0,40)})
+  saveState();renderAttachments()
+  document.getElementById('url-in').value=''
+  openAddModal(todayISO(),v,isYT?'media':'hw',attId)
+}
+
+function analyzeImage(base64,attId,fname){
+  showAI('AI กำลังอ่านรูปภาพ "'+fname+'"...')
+  const prompt=`You are a homework assistant reading a Thai school assignment calendar image. Extract ALL tasks, homework, exams, and events visible. Return ONLY a valid JSON array with no markdown, no extra text. Each element: {"name":"task name in Thai","type":"hw|exam|act|event","due":"YYYY-MM-DD or null","note":"short note or empty string"}`
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:1000,
+      messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:base64.split(',')[1]||base64}},
+        {type:'text',text:prompt}
+      ]}]
+    })
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    hideAI()
+    const raw=(data.content||[]).map(c=>c.text||'').join('')
+    let items=[]
+    try{items=JSON.parse(raw.replace(/```json|```/g,'').trim())}catch(e){}
+    if(!Array.isArray(items)||!items.length){showAI('ไม่พบงานในรูป — ลองเพิ่มเองได้เลย',true);return}
+    let added=0
+    items.forEach(item=>{
+      if(!item.name)return
+      tasks.push({id:uid++,name:item.name,type:item.type||'hw',due:item.due||null,done:false,att:[attId],note:item.note||''})
+      added++
+    })
+    saveState()
+    showAI(`✅ เพิ่ม ${added} งานจากรูปแล้ว!`,true)
+    render()
+  })
+  .catch(()=>{hideAI();showAI('เกิดข้อผิดพลาด กรุณาลองใหม่',true)})
+}
+
+function showAI(msg,autoHide=false){
+  const el=document.getElementById('ai-status')
+  document.getElementById('ai-msg').textContent=msg
+  el.style.display='flex'
+  if(autoHide)setTimeout(()=>{el.style.display='none'},3000)
+}
+function hideAI(){document.getElementById('ai-status').style.display='none'}
+
+function renderAttachments(){
+  document.getElementById('attachments').innerHTML=attachments.map(a=>{
+    if(a.type==='image')return`<div class="att-card"><img class="att-thumb" src="${a.src}" alt="${esc(a.name)}"/><div class="att-info"><div class="att-name">${esc(a.name)}</div><div class="att-sub">รูปภาพ</div></div><button class="att-del" onclick="delAtt('${a.id}')">✕</button></div>`
+    if(a.type==='youtube')return`<div class="att-card"><div class="att-icon-box" style="background:#FCEBEB">▶️</div><div class="att-info"><div class="att-name">${esc(a.name)}</div><div class="att-sub">YouTube</div></div><button class="att-del" onclick="delAtt('${a.id}')">✕</button></div>`
+    return`<div class="att-card"><div class="att-icon-box" style="background:var(--blue-light)">🔗</div><div class="att-info"><div class="att-name">${esc(a.name)}</div><div class="att-sub">ลิงก์</div></div><button class="att-del" onclick="delAtt('${a.id}')">✕</button></div>`
+  }).join('')
+}
+
+function delAtt(id){attachments=attachments.filter(a=>a.id!==id);saveState();renderAttachments()}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function renderCalendar(){
+  document.getElementById('cal-month-lbl').textContent=`${MON_TH[curMonth]} ${curYear+543}`
+  const firstDay=new Date(curYear,curMonth,1).getDay()
+  const daysInMonth=new Date(curYear,curMonth+1,0).getDate()
+  const prevDays=new Date(curYear,curMonth,0).getDate()
+  const today=todayISO()
+
+  function cellTasks(y,m,d){
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+    return tasks.filter(t=>t.due===iso)
+  }
+
+  let html=DAYS.map(d=>`<div class="cal-day-header">${d}</div>`).join('')
+
+  for(let i=0;i<firstDay;i++){
+    const d=prevDays-firstDay+i+1
+    const pm=curMonth-1<0?11:curMonth-1
+    const py=curMonth-1<0?curYear-1:curYear
+    const ts=cellTasks(py,pm,d)
+    const iso=`${py}-${String(pm+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+    html+=`<div class="cal-cell other-month" onclick="openAddModal('${iso}')"><span class="cal-date">${d}</span>${ts.slice(0,2).map(t=>`<div class="cal-event ev-${t.type}">${esc(t.name)}</div>`).join('')}</div>`
+  }
+
+  for(let d=1;d<=daysInMonth;d++){
+    const iso=`${curYear}-${String(curMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+    const isToday=iso===today
+    const ts=cellTasks(curYear,curMonth,d)
+    html+=`<div class="cal-cell${isToday?' today-cell':''}" onclick="openAddModal('${iso}')">
+      <span class="cal-date">${d}</span>
+      ${ts.slice(0,3).map(t=>`<div class="cal-event ev-${t.type}">${esc(t.name)}</div>`).join('')}
+      ${ts.length>3?`<div class="more-badge">+${ts.length-3}</div>`:''}
+    </div>`
+  }
+
+  const rem=42-(firstDay+daysInMonth)
+  const nm=curMonth+1>11?0:curMonth+1
+  const ny=curMonth+1>11?curYear+1:curYear
+  for(let d=1;d<=rem;d++){
+    const iso=`${ny}-${String(nm+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`
+    html+=`<div class="cal-cell other-month" onclick="openAddModal('${iso}')"><span class="cal-date">${d}</span></div>`
+  }
+
+  document.getElementById('cal-grid').innerHTML=html
+}
+
+// ============================================================
+// LIST VIEW
+// ============================================================
+function renderList(){
+  const monthISO=`${curYear}-${String(curMonth+1).padStart(2,'0')}`
+  document.getElementById('list-month-lbl').textContent=`${MON_TH[curMonth]} ${curYear+543}`
+  const vis=tasks.filter(t=>t.due&&t.due.startsWith(monthISO)).sort((a,b)=>a.due>b.due?1:-1)
+
+  if(!vis.length){document.getElementById('list-view').innerHTML=`<div style="text-align:center;padding:3rem;color:var(--text3)">ไม่มีงานเดือนนี้</div>`;return}
+
+  const undone=vis.filter(t=>!t.done)
+  const done=vis.filter(t=>t.done)
+
+  function card(t){
+    const p=t.due.split('-')
+    const diff=diffDays(t.due)
+    const attH=t.att.map(id=>{
+      const a=getAtt(id);if(!a)return''
+      if(a.type==='youtube')return`<a class="att-mini" href="${esc(a.url)}" target="_blank">▶️ YouTube</a>`
+      if(a.type==='link')return`<a class="att-mini" href="${esc(a.url)}" target="_blank">🔗 ลิงก์</a>`
+      return`<span class="att-mini">🖼️ ${esc(a.name.slice(0,15))}</span>`
+    }).join('')
+    return`<div class="list-item${t.done?' done-item':''}">
+      <div class="list-date-col"><div class="list-day-num">${parseInt(p[2])}</div><div class="list-day-mon">${MON_S[parseInt(p[1])-1]}</div></div>
+      <div class="list-body">
+        <div class="list-title">${esc(t.name)}</div>
+        ${t.note?`<div class="list-note">${esc(t.note)}</div>`:''}
+        <div class="list-badges"><span class="badge ${t.type}">${TL[t.type]||t.type}</span>${getBadge(diff,t.done)}</div>
+        ${attH?`<div class="list-att-row">${attH}</div>`:''}
+      </div>
+      <div class="list-actions">
+        <input type="checkbox" class="check-box" ${t.done?'checked':''} onchange="toggleDone(${t.id})"/>
+        <button class="icon-btn" onclick="delTask(${t.id})">🗑️</button>
+      </div>
+    </div>`
+  }
+
+  let h=undone.map(card).join('')
+  if(done.length)h+=`<div class="section-lbl">เสร็จแล้ว</div>${done.map(card).join('')}`
+  document.getElementById('list-view').innerHTML=`<div class="list-view">${h}</div>`
+}
+
+// ============================================================
+// POEMS VIEW
+// ============================================================
+const thaiVerses=['ไก่เอ๋ยไก่แจ้','ถึงยามขันขันแชกระชั้นเสียง','โก่งคอเรื่อยร้องซ้องสำเนียง','ฟังเพียงบรรเลงวังเวงดัง','ถ้าตัวเราเหล่านี้หมั่นนึก','ถึงคุณครูผู้ฝึกสอนสั่ง','ไม่มากนักสักวันละสองครั้ง','คงตั้งแต่สุขทุกวันเอย']
+const engVerses=[
+  {en:'Hickory dickory dock,',th:'ฮิก-คะ-รี ดิก-คะ-รี ด็อก'},
+  {en:'The mouse ran up the clock.',th:'เดอะ เมาส์ แรน อัพ เดอะ คล๊อก'},
+  {en:'The clock struck one,',th:'เดอะ คล๊อก สตรัค วัน'},
+  {en:'The mouse ran down,',th:'เดอะ เมาส์ แรน ดาวน์'},
+  {en:'Hickory dickory dock.',th:'ฮิก-คะ-รี ดิก-คะ-รี ด็อก'}
+]
+const rhythm=[
+  {t:'Hick',s:true},{t:'o',s:false},{t:'ry',s:false},{t:'·',sep:true},
+  {t:'dick',s:true},{t:'o',s:false},{t:'ry',s:false},{t:'·',sep:true},
+  {t:'dock',s:true},{t:'/',sep:true},
+  {t:'The',s:false},{t:'·',sep:true},{t:'mouse',s:true},{t:'·',sep:true},
+  {t:'ran',s:true},{t:'·',sep:true},{t:'UP',s:true},{t:'·',sep:true},
+  {t:'the',s:false},{t:'·',sep:true},{t:'CLOCK',s:true},
+]
+let sylIdx=-1
+let engPlaying=false
+let engTimer=null
+let thaiQuizOn=false,engQuizOn=false
+let thaiQIdx=0,engQIdx=0,thaiQOrder=[],engQOrder=[]
+
+function renderPoems(){
+  const tc=poemChecked.thai
+  const ec=poemChecked.eng
+  const tDone=tc.filter(Boolean).length
+  const eDone=ec.filter(Boolean).length
+
+  const tLines=thaiVerses.map((v,i)=>`
+    <div class="line-row">
+      <span class="line-num">${i+1}</span>
+      <span class="line-text">${esc(v)}</span>
+      <input type="checkbox" class="check-box" style="width:18px;height:18px" ${tc[i]?'checked':''} onchange="tToggle(${i})"/>
+    </div>`).join('')
+
+  const eLines=engVerses.map((v,i)=>`
+    <div class="line-row">
+      <span class="line-num">${i+1}</span>
+      <span class="line-text"><strong>${esc(v.en)}</strong> <span style="color:var(--text2);font-size:12px">${esc(v.th)}</span></span>
+      <input type="checkbox" class="check-box" style="width:18px;height:18px" ${ec[i]?'checked':''} onchange="eToggle(${i})"/>
+    </div>`).join('')
+
+  const rhythmH=rhythm.map((s,i)=>{
+    if(s.sep)return`<span class="syl sep">${s.t}</span>`
+    return`<span class="syl${s.s?' stress':''}${sylIdx===i?' active':''}" onclick="speakSyl('${s.t}',${i})">${s.t}</span>`
+  }).join('')
+
+  document.getElementById('poems-content').innerHTML=`
+  <!-- THAI POEM -->
+  <div class="poem-card">
+    <div class="poem-header thai">
+      <div>
+        <div class="poem-title thai">บทอาขยาน: ไก่แจ้</div>
+        <div class="poem-meta">ไทย · หม่อมเจ้าประภากร, ดอกสร้อยสุภาษิต</div>
+      </div>
+      <span style="font-size:28px">🐓</span>
+    </div>
+    <div class="poem-body">
+      <div class="poem-text">
+        ไก่เอ๋ยไก่แจ้<br>
+        ถึงยามขันขันแช<span class="em">กระชั้น</span>เสียง<br>
+        โก่งคอเรื่อยร้อง<span class="em">ซ้องสำเนียง</span><br>
+        ฟังเพียง<span class="em">บรรเลงวังเวงดัง</span><br>
+        ถ้าตัวเราเหล่านี้หมั่นนึก<br>
+        ถึงคุณครูผู้ฝึกสอนสั่ง<br>
+        ไม่มากนักสักวันละสองครั้ง<br>
+        คงตั้งแต่สุขทุกวันเอย
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-bottom:12px">ที่มา: หม่อมเจ้าประภากร — ดอกสร้อยสุภาษิต, กระทรวงศึกษาธิการ</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">ติ๊กบรรทัดที่ท่องได้แล้ว</div>
+      <div class="prog-wrap"><div class="prog-bar" id="thai-prog" style="width:${Math.round(tDone/8*100)}%"></div></div>
+      <div class="prog-lbl" id="thai-prog-lbl">${tDone} / 8 บรรทัด</div>
+      <div class="line-rows" style="margin-top:10px">${tLines}</div>
+    </div>
+    <div class="poem-footer">
+      <button class="btn" onclick="resetThai()">↺ รีเซ็ต</button>
+      <button class="btn primary" onclick="toggleThaiQuiz()" id="thai-quiz-btn">🧠 ทดสอบ</button>
+    </div>
+    <div id="thai-quiz" style="display:none" class="quiz-area">
+      <div class="quiz-q" id="thai-quiz-q"></div>
+      <div class="quiz-opts" id="thai-quiz-opts"></div>
+      <div class="quiz-result" id="thai-quiz-result"></div>
+      <div class="quiz-next"><button class="btn" onclick="thaiNextQ()">ข้อถัดไป →</button></div>
+    </div>
+  </div>
+
+  <!-- ENG POEM -->
+  <div class="poem-card">
+    <div class="poem-header eng">
+      <div>
+        <div class="poem-title eng">ENS: Hickory Dickory Dock</div>
+        <div class="poem-meta">ภาษาอังกฤษ · บทท่องจำ · เตรียมสอบ</div>
+      </div>
+      <span style="font-size:28px">🕰️</span>
+    </div>
+    <div class="poem-body">
+      <a class="yt-link" href="https://youtube.com/watch?v=ygcN65SlLFg" target="_blank" rel="noopener">
+        <span style="font-size:24px">▶️</span>
+        <div>
+          <div class="yt-link-title">Hickory Dickory Dock — คลิปประกอบ</div>
+          <div class="yt-link-sub">กดเพื่อเปิด YouTube</div>
+        </div>
+        <span style="margin-left:auto;font-size:16px;color:#A32D2D">↗</span>
+      </a>
+      <div class="verse-rows" id="verse-rows">${engVerses.map((v,i)=>`
+        <div class="verse-row" id="vr${i}">
+          <span class="verse-en">${esc(v.en)}</span>
+          <span class="verse-th">${esc(v.th)}</span>
+        </div>`).join('')}
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px">จังหวะพยางค์ — กดฟังทีละก้อน</div>
+      <div class="rhythm-grid" id="rhythm-grid">${rhythmH}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;margin-top:4px">ติ๊กบรรทัดที่ท่องได้แล้ว</div>
+      <div class="prog-wrap"><div class="prog-bar" style="background:var(--blue);width:${Math.round(eDone/5*100)}%" id="eng-prog"></div></div>
+      <div class="prog-lbl" id="eng-prog-lbl">${eDone} / 5 บรรทัด</div>
+      <div class="line-rows" style="margin-top:10px">${eLines}</div>
+    </div>
+    <div class="poem-footer">
+      <button class="btn" onclick="resetEng()">↺ รีเซ็ต</button>
+      <button class="btn blue" onclick="playEng()" id="play-btn">▶ เล่นจังหวะ</button>
+      <button class="btn primary" onclick="toggleEngQuiz()" id="eng-quiz-btn">🧠 ทดสอบ</button>
+    </div>
+    <div id="eng-quiz" style="display:none" class="quiz-area">
+      <div class="quiz-q" id="eng-quiz-q"></div>
+      <div class="quiz-opts" id="eng-quiz-opts"></div>
+      <div class="quiz-result" id="eng-quiz-result"></div>
+      <div class="quiz-next"><button class="btn" onclick="engNextQ()">ข้อถัดไป →</button></div>
+    </div>
+  </div>`
+}
+
+// THAI POEM INTERACTIONS
+function tToggle(i){poemChecked.thai[i]=!poemChecked.thai[i];saveState();rerenderPoems()}
+function resetThai(){poemChecked.thai=new Array(8).fill(false);thaiQuizOn=false;saveState();rerenderPoems()}
+function rerenderPoems(){renderPoems();if(thaiQuizOn)document.getElementById('thai-quiz').style.display='block';if(engQuizOn)document.getElementById('eng-quiz').style.display='block'}
+function toggleThaiQuiz(){
+  thaiQuizOn=!thaiQuizOn
+  document.getElementById('thai-quiz').style.display=thaiQuizOn?'block':'none'
+  document.getElementById('thai-quiz-btn').textContent=thaiQuizOn?'ปิดทดสอบ':'🧠 ทดสอบ'
+  if(thaiQuizOn){thaiQOrder=shuffle([0,1,2,3,4,5,6,7]);thaiQIdx=0;showThaiQ()}
+}
+function showThaiQ(){
+  if(thaiQIdx>=thaiQOrder.length){document.getElementById('thai-quiz-q').textContent='ยอดเยี่ยม! ครบทุกข้อแล้ว 🎉';document.getElementById('thai-quiz-opts').innerHTML='';document.getElementById('thai-quiz-result').textContent='';return}
+  const c=thaiQOrder[thaiQIdx]
+  document.getElementById('thai-quiz-q').textContent=c>0?`บรรทัดถัดจาก "${thaiVerses[c-1]}" คือ?`:'บรรทัดแรกของบทไก่แจ้คืออะไร?'
+  document.getElementById('thai-quiz-result').textContent=''
+  const wrong=shuffle([0,1,2,3,4,5,6,7].filter(x=>x!==c)).slice(0,3)
+  document.getElementById('thai-quiz-opts').innerHTML=shuffle([c,...wrong]).map(i=>`<button class="quiz-opt" onclick="answerThai(this,${i},${c})">${esc(thaiVerses[i])}</button>`).join('')
+}
+function answerThai(el,chosen,correct){
+  document.querySelectorAll('#thai-quiz-opts .quiz-opt').forEach(b=>{b.onclick=null;b.style.cursor='default'})
+  el.classList.add(chosen===correct?'correct':'wrong')
+  if(chosen!==correct)document.querySelectorAll('#thai-quiz-opts .quiz-opt').forEach(b=>{if(b.textContent===thaiVerses[correct])b.classList.add('correct')})
+  document.getElementById('thai-quiz-result').textContent=chosen===correct?'✅ ถูกต้อง!':`❌ คำตอบที่ถูก: "${thaiVerses[correct]}"`
+}
+function thaiNextQ(){thaiQIdx++;showThaiQ()}
+
+// ENG POEM INTERACTIONS
+function eToggle(i){poemChecked.eng[i]=!poemChecked.eng[i];saveState();rerenderPoems()}
+function resetEng(){poemChecked.eng=new Array(5).fill(false);engQuizOn=false;engPlaying=false;clearTimeout(engTimer);saveState();rerenderPoems()}
+function speakSyl(t,idx){
+  sylIdx=idx;document.getElementById('rhythm-grid')&&renderPoems()
+  if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+}
+function highlightVerse(i){for(let j=0;j<5;j++){const el=document.getElementById('vr'+j);if(el)el.classList.toggle('playing',j===i)}}
+function playEng(){
+  if(engPlaying){engPlaying=false;clearTimeout(engTimer);highlightVerse(-1);const b=document.getElementById('play-btn');if(b)b.textContent='▶ เล่นจังหวะ';return}
+  engPlaying=true
+  const b=document.getElementById('play-btn');if(b)b.textContent='⏹ หยุด'
+  let i=0
+  function step(){
+    if(!engPlaying||i>=engVerses.length){engPlaying=false;highlightVerse(-1);const b=document.getElementById('play-btn');if(b)b.textContent='▶ เล่นจังหวะ';return}
+    highlightVerse(i)
+    if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(engVerses[i].en);u.lang='en-US';u.rate=0.75;speechSynthesis.cancel();speechSynthesis.speak(u);u.onend=()=>{i++;engTimer=setTimeout(step,500)}}
+    else{engTimer=setTimeout(()=>{i++;step()},1300)}
+  }
+  step()
+}
+function toggleEngQuiz(){
+  engQuizOn=!engQuizOn
+  document.getElementById('eng-quiz').style.display=engQuizOn?'block':'none'
+  document.getElementById('eng-quiz-btn').textContent=engQuizOn?'ปิดทดสอบ':'🧠 ทดสอบ'
+  if(engQuizOn){engQOrder=shuffle([0,1,2,3,4]);engQIdx=0;showEngQ()}
+}
+function showEngQ(){
+  if(engQIdx>=engQOrder.length){document.getElementById('eng-quiz-q').textContent='เก่งมาก! ครบทุกข้อแล้ว 🎉';document.getElementById('eng-quiz-opts').innerHTML='';document.getElementById('eng-quiz-result').textContent='';return}
+  const c=engQOrder[engQIdx]
+  document.getElementById('eng-quiz-q').textContent=c>0?`บรรทัดถัดจาก "${engVerses[c-1].en}" คืออะไร?`:'บรรทัดแรกของเพลงนี้คืออะไร?'
+  document.getElementById('eng-quiz-result').textContent=''
+  const wrong=shuffle([0,1,2,3,4].filter(x=>x!==c)).slice(0,3)
+  document.getElementById('eng-quiz-opts').innerHTML=shuffle([c,...wrong]).map(i=>`<button class="quiz-opt" onclick="answerEng(this,${i},${c})">${esc(engVerses[i].en)}</button>`).join('')
+}
+function answerEng(el,chosen,correct){
+  document.querySelectorAll('#eng-quiz-opts .quiz-opt').forEach(b=>{b.onclick=null;b.style.cursor='default'})
+  el.classList.add(chosen===correct?'correct':'wrong')
+  if(chosen!==correct)document.querySelectorAll('#eng-quiz-opts .quiz-opt').forEach(b=>{if(b.textContent===engVerses[correct].en)b.classList.add('correct')})
+  document.getElementById('eng-quiz-result').textContent=chosen===correct?'✅ ถูกต้อง!':`❌ คำตอบที่ถูก: "${engVerses[correct].en}"`
+}
+function engNextQ(){engQIdx++;showEngQ()}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openAddModal(date,url,type,attId){
+  const d=date||todayISO()
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-bg" onclick="closeModal(event)">
+    <div class="modal">
+      <h3>➕ เพิ่มงานใหม่</h3>
+      <label>ชื่องาน / วิชา</label>
+      <input type="text" id="m-name" placeholder="เช่น สอบคณิต บทที่ 3" value="${url&&!/youtu/.test(url)?esc(url):''}"/>
+      <label>ประเภท</label>
+      <select id="m-type">
+        <option value="hw" ${type==='hw'?'selected':''}>📝 การบ้าน</option>
+        <option value="exam" ${type==='exam'?'selected':''}>📖 สอบ</option>
+        <option value="act" ${type==='act'?'selected':''}>🎯 กิจกรรม</option>
+        <option value="event" ${type==='event'?'selected':''}>📅 อีเวนต์</option>
+        <option value="media" ${type==='media'?'selected':''}>🎥 สื่อ/คลิป</option>
+      </select>
+      <label>วันกำหนด</label>
+      <input type="date" id="m-due" value="${d}"/>
+      <label>หมายเหตุ (ถ้ามี)</label>
+      <textarea id="m-note" placeholder="รายละเอียดเพิ่มเติม...">${url?esc(url):''}</textarea>
+      <div class="modal-btns">
+        <button onclick="closeModal()">ยกเลิก</button>
+        <button class="primary" onclick="saveModal(${attId?`'${attId}'`:'null'})">บันทึก</button>
+      </div>
+    </div>
+  </div>`
+  setTimeout(()=>document.getElementById('m-name').focus(),100)
+}
+function saveModal(attId){
+  const name=document.getElementById('m-name').value.trim()
+  if(!name)return
+  tasks.push({id:uid++,name,type:document.getElementById('m-type').value,due:document.getElementById('m-due').value||null,done:false,att:attId?[attId]:[],note:document.getElementById('m-note').value})
+  saveState();closeModal();render()
+}
+function closeModal(e){
+  if(e&&!e.target.classList.contains('modal-bg'))return
+  document.getElementById('modal-area').innerHTML=''
+}
+
+// ============================================================
+// TASK ACTIONS
+// ============================================================
+function toggleDone(id){const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;saveState();render()}}
+function delTask(id){if(confirm('ลบงานนี้?')){tasks=tasks.filter(x=>x.id!==id);saveState();render()}}
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+function render(){
+  renderAlerts()
+  if(currentView==='calendar'){renderCalendar();renderAttachments()}
+  else if(currentView==='list')renderList()
+  else if(currentView==='poems')renderPoems()
+}
+
+render()
+</script>
+</body>
+</html>
